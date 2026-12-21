@@ -49,6 +49,14 @@ jobs:
       # importability via pytest.importorskip, so missing packages would
       # skip rather than fail, but the skipped code paths drag coverage
       # below the 80% threshold.
+      #
+      # These frameworks can't all be at their latest versions in one
+      # environment (crewai needs openai<3, openai-agents needs
+      # openai>=3.48), so pip quietly holds some back. google-adk 2.x caps
+      # opentelemetry at <=1.45.2; without the floor, pip keeps the newest
+      # opentelemetry and falls back to google-adk 1.x, a major version
+      # users no longer get. Quoted so the shell doesn't read `>` as a
+      # redirect.
       - run: >
           pip install
           langchain-core
@@ -59,7 +67,7 @@ jobs:
           llama-index
           semantic-kernel
           haystack-ai
-          google-adk
+          "google-adk>=2"
       - name: Run unit tests with coverage
         run: >
           pytest -q -m "not integration"
