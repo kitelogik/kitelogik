@@ -5,10 +5,11 @@ on:
     tags:
       - "v*"
 
+# Read-only by default. The three jobs that need more ask for it themselves,
+# so build and SBOM steps never hold a token that can write to the repo or
+# mint an OIDC identity.
 permissions:
-  contents: write      # create GitHub release
-  id-token: write      # PyPI trusted publishing (OIDC)
-  actions: read        # SLSA provenance
+  contents: read
 
 jobs:
 
@@ -19,6 +20,8 @@ jobs:
       hashes: ${{ steps.hash.outputs.hashes }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
@@ -43,6 +46,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
@@ -79,6 +84,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: pypi
+    permissions:
+      id-token: write      # PyPI trusted publishing (OIDC)
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -92,9 +99,12 @@ jobs:
     name: Create GitHub release
     needs: [build, sbom]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write      # create the release and upload its assets
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0  # full history so git-cliff sees every commit since the last tag
       - uses: actions/download-artifact@v4
         with:
