@@ -25,9 +25,6 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 docker compose up -d opa           # start OPA policy engine
 
-# Optional — reproducible, hash-pinned dev environment (CI uses this):
-#   pip install -e . --require-hashes -r requirements-dev.txt
-
 cp .env.example .env               # add ANTHROPIC_API_KEY if you need the LLM demo
 ```
 
