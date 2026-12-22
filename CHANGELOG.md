@@ -6,6 +6,12 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Removed
+- `requirements-dev.txt`. No workflow ever installed from it, so its
+  pinned versions went stale and carried 77 Dependabot alerts for
+  packages that CI and users never install. Install the development
+  tools with `pip install -e ".[dev]"`.
+
 ### Fixed
 - `kitelogik compile --check` no longer prints "Would generate Rego for
   package defined in <file>" — a leftover from before the YAML `package:`
