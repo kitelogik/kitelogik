@@ -6,6 +6,13 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Package metadata now declares the license as an SPDX expression
+  (`License-Expression: Apache-2.0`, PEP 639) instead of the deprecated
+  license classifier, and the Documentation link on PyPI points to
+  https://docs.kitelogik.com. `NOTICE` no longer lists third-party
+  packages: none are bundled, and each dependency ships its own license.
+
 ### Removed
 - `requirements-dev.txt`. No workflow ever installed from it, so its
   pinned versions went stale and carried 77 Dependabot alerts for
