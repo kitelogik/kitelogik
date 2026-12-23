@@ -12,19 +12,3 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
-
-THIRD-PARTY COMPONENTS
------------------------
-This software includes components under the following licenses:
-
-  - Open Policy Agent (OPA)          Apache 2.0
-  - FastAPI                          MIT
-  - Pydantic                         MIT
-  - httpx                            BSD
-  - OpenTelemetry Python SDK         Apache 2.0
-  - asyncpg                          Apache 2.0
-  - Docker SDK for Python            Apache 2.0
-  - Anthropic Python SDK             MIT
-
-Full license texts for third-party components are available in their
-respective package distributions.

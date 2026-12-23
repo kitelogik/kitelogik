@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]  # PEP 639 license expression + license-files
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,12 +8,12 @@ version = "0.4.0"
 description = "Governance middleware for AI agents — policy enforcement, credential lifecycle, audit trail."
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{name = "Kite Logik Contributors"}]
 keywords = ["ai", "agents", "governance", "opa", "policy", "llm", "security", "mcp", "guardrails"]
 classifiers = [
     "Development Status :: 4 - Beta",
-    "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
@@ -44,7 +44,7 @@ kitelogik = "kitelogik.cli:main"
 [project.urls]
 Homepage = "https://www.kitelogik.com"
 Repository = "https://github.com/kitelogik/kitelogik"
-Documentation = "https://github.com/kitelogik/kitelogik#readme"
+Documentation = "https://docs.kitelogik.com"
 "Bug Tracker" = "https://github.com/kitelogik/kitelogik/issues"
 Changelog = "https://github.com/kitelogik/kitelogik/blob/main/CHANGELOG.md"
 "Source Code" = "https://github.com/kitelogik/kitelogik"
