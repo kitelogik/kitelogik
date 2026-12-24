@@ -62,7 +62,7 @@ dev = [
     # unpinned range lets a routine ruff upgrade break `ruff format --check` on
     # unchanged code (a scheduled-run failure with no offending commit). Bump
     # this deliberately via a Dependabot PR that also reformats as needed.
-    "ruff==0.16.0",
+    "ruff==0.17.8",
     "mypy>=1.10.0",
     "types-PyYAML>=6.0",
     "pre-commit>=3.7.0",
