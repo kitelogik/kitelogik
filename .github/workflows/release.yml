@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       hashes: ${{ steps.hash.outputs.hashes }}
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,7 +29,16 @@ jobs:
           python-version: "3.11"
           # No pip cache in release jobs: a cache restored from another run
           # could feed tampered packages into the build that gets published.
-      - run: pip install build
+      - run: pip install build packaging
+      - name: Check the tag, version and changelog
+        id: check
+        # Every other job needs this one, so a failure here stops the release
+        # before anything is built or published. Fails unless the tag is
+        # vX.Y.Z or vX.Y.Z-rc.N, matches the pyproject.toml version, and has
+        # a CHANGELOG.md section. Writes the release notes from that section.
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python .github/release/check_release.py "$TAG" "$RUNNER_TEMP/release-notes.md"
       - run: python -m build
       - name: Generate artifact hashes for SLSA provenance
         id: hash
@@ -40,6 +51,12 @@ jobs:
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes.md
+          if-no-files-found: error
 
   sbom:
     name: Generate SBOM (CycloneDX)
@@ -53,17 +70,32 @@ jobs:
         with:
           python-version: "3.11"
           # No pip cache: see the build job.
-      - run: pip install -e .
-      - name: Generate CycloneDX SBOM
-        uses: CycloneDX/gh-python-generate-sbom@39fe80937489538e12de5a7b427e078649ec44bb # v2.0.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          input: pyproject.toml
-          output: kitelogik-sbom.cdx.json
-          format: json
+          name: dist
+          path: dist/
+      - name: Install the built wheel into a clean environment
+        # The SBOM describes what `pip install kitelogik` gives a user: the
+        # wheel from the build job plus the runtime dependencies pip resolves
+        # for it (Python 3.11, Linux). The environment has no pip, so only
+        # those packages end up in the SBOM.
+        run: |
+          python -m venv --without-pip "$RUNNER_TEMP/sbom-env"
+          python -m pip --python "$RUNNER_TEMP/sbom-env/bin/python" install dist/*.whl
+      - name: Generate CycloneDX SBOM
+        run: |
+          python -m pip install "cyclonedx-bom==9.*"
+          # Timestamp the SBOM with the tagged commit's time, so the same
+          # environment always gives the same file.
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
+            cyclonedx-py environment -E \
+              --pyproject pyproject.toml --mc-type library --output-reproducible \
+              -o kitelogik-sbom.cdx.json "$RUNNER_TEMP/sbom-env/bin/python"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sbom
           path: kitelogik-sbom.cdx.json
+          if-no-files-found: error
 
   provenance:
     name: SLSA Provenance
@@ -80,6 +112,8 @@ jobs:
       # by the build job's `hash` step. The generator signs an in-toto
       # statement attesting these subjects.
       base64-subjects: "${{ needs.build.outputs.hashes }}"
+      provenance-name: kitelogik-${{ needs.build.outputs.version }}.intoto.jsonl
+      # The github-release job attaches the provenance to the release.
       upload-assets: false
 
   publish-pypi:
@@ -100,15 +134,13 @@ jobs:
 
   github-release:
     name: Create GitHub release
-    needs: [build, sbom]
+    # Runs last, so a release page only appears once the package is on PyPI
+    # and every asset it lists exists.
+    needs: [build, sbom, provenance, publish-pypi]
     runs-on: ubuntu-latest
     permissions:
       contents: write      # create the release and upload its assets
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0  # full history so git-cliff sees every commit since the last tag
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: dist
@@ -117,17 +149,23 @@ jobs:
         with:
           name: sbom
           path: sbom/
-      - name: Generate release notes (git-cliff)
-        id: changelog
-        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          config: cliff.toml
-          args: --latest --strip all
-        env:
-          OUTPUT: release-notes.md
+          name: ${{ needs.provenance.outputs.provenance-name }}
+          path: provenance/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-notes
+          path: notes/
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
-          body_path: ${{ steps.changelog.outputs.changelog }}
+          # The CHANGELOG.md section for this version, from the build job.
+          body_path: notes/release-notes.md
+          prerelease: ${{ needs.build.outputs.prerelease }}
+          # A release candidate must never replace the stable "Latest" release.
+          make_latest: ${{ needs.build.outputs.prerelease == 'true' && 'false' || 'true' }}
+          fail_on_unmatched_files: true
           files: |
             dist/*
             sbom/kitelogik-sbom.cdx.json
+            provenance/*.intoto.jsonl

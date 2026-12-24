@@ -23,8 +23,8 @@ landing:
 test:
 	pytest -q
 
-# Preview the Unreleased section that git-cliff will emit at release time.
-# No files are modified; it prints to stdout. Useful before tagging.
+# List the commits since the last release (git-cliff), as a starting point
+# for the CHANGELOG.md entries. Prints to stdout; no files are modified.
 changelog:
 	@pip install git-cliff -q
 	@git-cliff --unreleased
