@@ -34,7 +34,7 @@ async def main() -> None:
     allowed_plan = [
         {"tool_name": "read_ticket", "args": {"ticket_id": "T-1001"}},
         {"tool_name": "read_account", "args": {"account_id": "A-2002"}},
-        {"tool_name": "send_summary", "args": {"recipient": "agent@company.com"}},
+        {"tool_name": "send_summary", "args": {"recipient": "agent@example.com"}},
     ]
 
     print("=== Plan 1: allowed plan ===")
@@ -47,7 +47,7 @@ async def main() -> None:
     blocked_plan = [
         {"tool_name": "read_ticket", "args": {"ticket_id": "T-1001"}},
         {"tool_name": "drop_database", "args": {"name": "customers"}},
-        {"tool_name": "send_summary", "args": {"recipient": "agent@company.com"}},
+        {"tool_name": "send_summary", "args": {"recipient": "agent@example.com"}},
     ]
 
     print("=== Plan 2: blocked plan ===")

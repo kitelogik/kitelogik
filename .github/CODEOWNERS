@@ -1,11 +1,16 @@
-# Default owner for everything
-* @kitelogik/maintainers
+# Code owners are requested for review on pull requests that touch
+# their paths. The last matching pattern wins. To add a maintainer,
+# add them to the @kitelogik/maintainers team, not to this file.
 
-# Security-critical paths require explicit review
-/tether/          @kitelogik/maintainers
-/anchor/          @kitelogik/maintainers
-/gateway/         @kitelogik/maintainers
-/policies/        @kitelogik/maintainers
-/sandbox/         @kitelogik/maintainers
-/kitelogik/       @kitelogik/maintainers
-SECURITY.md       @kitelogik/maintainers
+# Default owner for everything
+*                       @kitelogik/maintainers
+
+# Security-critical paths: policy engine, oversight and credentials,
+# memory provenance, MCP output handling, and the CI/release pipeline.
+/kitelogik/tether/      @kitelogik/maintainers
+/kitelogik/anchor/      @kitelogik/maintainers
+/kitelogik/policies/    @kitelogik/maintainers
+/kitelogik/memory/      @kitelogik/maintainers
+/kitelogik/mcp/         @kitelogik/maintainers
+/.github/               @kitelogik/maintainers
+/SECURITY.md            @kitelogik/maintainers
