@@ -285,11 +285,12 @@ See `kitelogik/adapters/google_adk.py` for a minimal example (~30 LOC on top of 
 
 ## Code Style
 
-All Python code is linted with [ruff](https://docs.astral.sh/ruff/). The CI job runs:
+All Python code is linted with [ruff](https://docs.astral.sh/ruff/) and the package is type-checked with [mypy](https://mypy.readthedocs.io/). The CI job runs:
 
 ```bash
 ruff check .
 ruff format --check .
+mypy kitelogik
 ```
 
 Rules in use (`pyproject.toml`):
@@ -315,7 +316,7 @@ The SPDX header (`CPY001`) cannot be auto-fixed — add it manually to new files
 ## Running Tests
 
 ```bash
-# Unit tests — 484 tests, no Docker required
+# Unit tests, no Docker required
 pytest -q
 
 # Specific modules
@@ -336,11 +337,11 @@ pytest -m integration -v
 # Governance compliance audit
 kitelogik compliance
 
-# With coverage
-pytest --cov=. --cov-report=term-missing -q
+# With coverage. Fails below the 80% threshold in pyproject.toml, as CI does
+pytest --cov --cov-report=term-missing -q
 ```
 
-The CI matrix runs Python 3.11 and 3.12. Test locally on both if your change touches version-specific behaviour.
+CI runs the tests on Python 3.11, 3.12 and 3.13. If your change touches version-specific behaviour, test it locally on more than one.
 
 ---
 
@@ -367,7 +368,8 @@ If you forget, amend the last commit: `git commit --amend -s`.
 
 3. **Checklist before opening:**
    - [ ] `ruff check . && ruff format --check .` passes
-   - [ ] `pytest -q` passes (484 tests)
+   - [ ] `mypy kitelogik` passes
+   - [ ] `pytest -q` passes
    - [ ] `opa test kitelogik/policies/ -v` passes (if you changed any `.rego` file)
    - [ ] `kitelogik compliance` shows no regressions (if you changed policies)
    - [ ] New code has `# SPDX-License-Identifier: Apache-2.0` header
