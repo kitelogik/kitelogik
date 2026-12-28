@@ -131,7 +131,8 @@ exclude_lines = [
     "raise NotImplementedError",
     "if __name__ == .__main__.:",
 ]
-fail_under = 70
+# The one coverage threshold: CI and local `pytest --cov` runs both read it.
+fail_under = 80
 
 [tool.mypy]
 python_version = "3.11"
@@ -147,6 +148,10 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "CPY001"]
+# CPY001 (the SPDX header check) is a preview rule, so ruff skips it unless
+# preview is on. explicit-preview-rules keeps every other preview rule off.
+preview = true
+explicit-preview-rules = true
 
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = "SPDX-License-Identifier: Apache-2\\.0"

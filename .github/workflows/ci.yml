@@ -83,7 +83,6 @@ jobs:
           --tb=short
           --cov
           --cov-report=xml
-          --cov-fail-under=80
       - name: Upload coverage to Codecov
         if: matrix.python-version == '3.12'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
