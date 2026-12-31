@@ -157,7 +157,7 @@ jobs:
         with:
           name: release-notes
           path: notes/
-      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+      - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           # The CHANGELOG.md section for this version, from the build job.
           body_path: notes/release-notes.md
